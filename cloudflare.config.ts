@@ -23,6 +23,10 @@ export default defineConfig({
 			MEDIA: bindings.r2({
 				name: "bonds-architect-media",
 			}),
+			// Reuse the KV namespace created by the first deploy ("bonds-architect-session").
+			SESSION: bindings.kv({
+				id: "4f276c90102a4609ab052d7267e707df",
+			}),
 			EMDASH_ROOMS: bindings.durableObject({
 				worker: "bonds-architect",
 				exportName: "EmDashRoom",
