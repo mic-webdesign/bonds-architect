@@ -1,0 +1,58 @@
+---
+import Site from "../layouts/Site.astro";
+import PageHero from "../components/PageHero.astro";
+import ContactBand from "../components/ContactBand.astro";
+
+// 仮の実績データ。物件名・元請け・地域は確定後に差し替える（将来はCMSのコレクション化を想定）
+const works = [
+	{ img: "/images/works-01.jpg", cat: "exterior", label: "新築／外装一式" },
+	{ img: "/images/works-02.jpg", cat: "exterior", label: "新築／外装・外構" },
+	{ img: "/images/works-03.jpg", cat: "wall", label: "新築／外壁" },
+	{ img: "/images/gallery-02.jpg", cat: "wall", label: "新築／外壁・外構" },
+	{ img: "/images/gallery-04.jpg", cat: "wall", label: "新築／外壁" },
+	{ img: "/images/gallery-03.jpg", cat: "exterior", label: "新築／外構" },
+	{ img: "/images/gallery-07.jpg", cat: "interior", label: "新築／内装" },
+	{ img: "/images/reno-main.jpg", cat: "reno", label: "改修／事務所内装" },
+	{ img: "/images/reno-sub1.jpg", cat: "reno", label: "リノベーション／住宅内装" },
+];
+const filters = [
+	{ key: "all", label: "すべて" },
+	{ key: "exterior", label: "外装一式" },
+	{ key: "wall", label: "外壁" },
+	{ key: "interior", label: "内装" },
+	{ key: "reno", label: "店舗・リノベーション" },
+];
+---
+<Site title="施工実績" current="/works" description="ハウスメーカー・工務店様と手がけた、福島県内の施工実績をご紹介します。">
+	<PageHero en="Works" jp="施工実績" img="/images/gallery-01.jpg" lead="ハウスメーカー・工務店様と手がけた、福島県内の現場をご紹介します。" />
+	<section class="b-section b-section--last">
+		<div class="b-wrap">
+			<div class="b-filter" role="group" aria-label="工事の種類で絞り込む">
+				<span class="b-lbl" style="margin-right:20px">FILTER</span>
+				{filters.map((f, i) => <button type="button" data-filter={f.key} aria-pressed={i === 0 ? "true" : "false"}>{f.label}</button>)}
+			</div>
+			<div class="b-cards">
+				{works.map((w, i) => (
+					<article class="b-card" data-cat={w.cat}>
+						<figure><img src={w.img} alt={`施工事例：${w.label}`} loading="lazy" /><span>[ {String(i + 1).padStart(2, "0")} ]</span></figure>
+						<div class="b-card__cat">{w.label}</div>
+						<h3>［物件名］</h3>
+						<div class="b-card__meta">元請け［ビルダー名］／［地域］</div>
+					</article>
+				))}
+			</div>
+		</div>
+	</section>
+	<ContactBand />
+	<script>
+		const buttons = document.querySelectorAll<HTMLButtonElement>(".b-filter button");
+		const cards = document.querySelectorAll<HTMLElement>(".b-card");
+		buttons.forEach((b) =>
+			b.addEventListener("click", () => {
+				const key = b.dataset.filter;
+				buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+				cards.forEach((c) => (c.hidden = key !== "all" && c.dataset.cat !== key));
+			}),
+		);
+	</script>
+</Site>

@@ -1,0 +1,68 @@
+---
+import Site from "../layouts/Site.astro";
+import PageHero from "../components/PageHero.astro";
+import ContactBand from "../components/ContactBand.astro";
+
+const rows: [string, string][] = [
+	["社名", "株式会社ボンズアーキテクト（BONDS ARCHITECT）"],
+	["代表者", "［代表者名］"],
+	["設立", "［設立年月］"],
+	["資本金", "［資本金］"],
+	["本社", "福島県福島市鎌田御仮家51-1<br>TEL 024-573-0008　FAX 024-573-0009"],
+	["郡山営業所", "福島県本宮市本宮字鍋田145-1<br>TEL 0243-24-6390　FAX 0243-24-6391"],
+	["営業時間", "9:00〜17:00（日曜・祝日定休）"],
+	["事業内容", "屋根工事・外壁工事・塗装工事・防水工事／建築工事・大工工事・タイル・ブロック工事・内装仕上工事／店舗・事務所内装、リノベーション"],
+	["建設業許可", "［許可番号］"],
+	["対応エリア", "福島県"],
+];
+const offices = [
+	{ name: "本社", addr: "福島県福島市鎌田御仮家51-1" },
+	{ name: "郡山営業所", addr: "福島県本宮市本宮字鍋田145-1" },
+];
+---
+<Site title="会社概要" current="/company" description="株式会社ボンズアーキテクトの企業理念・会社概要・アクセス。福島本社と郡山営業所の2拠点で県内の現場を支えています。">
+	<PageHero en="Company" jp="会社概要" img="/images/hero-office.jpg" lead="建設業を、サービス業に。福島本社と郡山営業所の2拠点から、県内の現場を支えています。" />
+	<section class="b-mission" aria-labelledby="mission-h">
+		<img class="b-mission__bg" src="/images/mission-bg.jpg" alt="" aria-hidden="true" loading="lazy" />
+		<div class="b-mission__body b-center">
+			<div class="b-lbl">MISSION</div><span class="b-tick"></span>
+			<h2 id="mission-h">建設業を、サービス業に。</h2>
+			<p>工事を請け負うだけではなく、ビルダー様の家づくりを支えるサービスでありたい。迅速な対応と、ご予算や条件に寄り添った提案で、一棟一棟の価値を高めていきます。</p>
+			<p class="b-quote">企業が笑顔だと、未来は明るい。</p>
+		</div>
+	</section>
+	<section class="b-section">
+		<div class="b-wrap b-two">
+			<div class="b-slot">代表の写真</div>
+			<div>
+				<div class="b-lbl">MESSAGE</div><span class="b-tick"></span>
+				<h2 class="b-h2">代表メッセージ</h2>
+				<p class="b-lead">［代表メッセージの本文。創業の想い、建設業をサービス業と捉える考え方、ビルダー様・地域への想いなどをヒアリングのうえ掲載します。］</p>
+				<div style="margin-top:40px;font-size:13px;color:var(--b-muted)">株式会社ボンズアーキテクト　代表取締役</div>
+				<div class="b-min" style="margin-top:4px;font-size:22px">［代表者名］</div>
+			</div>
+		</div>
+	</section>
+	<section class="b-section">
+		<div class="b-wrap b-table">
+			<div><div class="b-lbl">OUTLINE</div><span class="b-tick"></span><h2 class="b-h2">会社概要</h2></div>
+			<dl>{rows.map(([k, v]) => <div><dt>{k}</dt><dd set:html={v} /></div>)}</dl>
+		</div>
+	</section>
+	<section class="b-section b-section--last">
+		<div class="b-wrap">
+			<div class="b-lbl">ACCESS</div><span class="b-tick"></span>
+			<h2 class="b-h2">アクセス</h2>
+			<div class="b-access">
+				{offices.map((o) => (
+					<div>
+						<iframe title={`${o.name}の地図`} loading="lazy" referrerpolicy="no-referrer-when-downgrade" src={`https://www.google.com/maps?q=${encodeURIComponent(o.addr)}&output=embed`}></iframe>
+						<h3>{o.name}</h3>
+						<p>{o.addr}</p>
+					</div>
+				))}
+			</div>
+		</div>
+	</section>
+	<ContactBand />
+</Site>

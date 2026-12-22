@@ -1,0 +1,12 @@
+---
+interface Props { en: string; jp: string; img: string; lead: string }
+const { en, jp, img, lead } = Astro.props;
+---
+<section class="b-hero">
+	<img src={img} alt="" aria-hidden="true" />
+	<div class="b-wrap">
+		<nav class="b-crumb" aria-label="パンくずリスト"><a href="/">TOP</a>　／　{jp}</nav>
+		<h1><span class="b-en">{en}</span><span class="b-min">{jp}</span></h1>
+		<p>{lead}</p>
+	</div>
+</section>

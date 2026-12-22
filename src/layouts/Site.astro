@@ -1,0 +1,155 @@
+---
+/**
+ * ボンズアーキテクト 公式サイト用レイアウト。
+ * EmDash のヘッド／ボディ連携（SEO・プラグイン出力）は Base.astro と同じ形で残し、
+ * 見た目だけを独自デザイン（src/styles/bonds.css）に置き換えている。
+ */
+import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
+import { createPublicPageContext } from "emdash/page";
+import "../styles/bonds.css";
+
+interface Props {
+	title: string;
+	description?: string | null;
+	image?: string | null;
+	/** ヘッダーを写真の上に重ねる（トップページ用） */
+	overlayHeader?: boolean;
+	/** ナビで現在地として強調するパス */
+	current?: string;
+}
+
+const SITE_NAME = "株式会社ボンズアーキテクト";
+const DEFAULT_DESC =
+	"福島県の屋根・外壁・塗装・防水工事。ハウスメーカー・工務店様の外装パートナーとして、建築・大工・内装、店舗・リノベーションまで一社で対応します。";
+
+const {
+	title,
+	description = DEFAULT_DESC,
+	image = "/images/hero-office.jpg",
+	overlayHeader = false,
+	current = "",
+} = Astro.props;
+
+const fullTitle = title === SITE_NAME ? title : `${title} | ${SITE_NAME}`;
+
+const pageCtx = createPublicPageContext({
+	Astro,
+	kind: "custom",
+	pageType: "website",
+	title: fullTitle,
+	pageTitle: title,
+	description,
+	image,
+	seo: { ogImage: image },
+	siteName: SITE_NAME,
+});
+
+const nav = [
+	{ label: "事業内容", href: "/service" },
+	{ label: "施工実績", href: "/works" },
+	{ label: "会社概要", href: "/company" },
+	{ label: "お知らせ", href: "/posts" },
+	{ label: "お問い合わせ", href: "/contact" },
+];
+const INSTAGRAM = "https://www.instagram.com/";
+---
+
+<!doctype html>
+<html lang="ja">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" type="image/png" href="/images/logo.png" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=Belleza&family=Zen+Old+Mincho:wght@500;600&family=Noto+Sans+JP:wght@300;400;500&display=swap"
+		/>
+		<EmDashHead page={pageCtx} />
+	</head>
+	<body class:list={["b-body", { "has-overlay": overlayHeader }]}>
+		<EmDashBodyStart page={pageCtx} />
+
+		<header class:list={["b-header", { "is-overlay": overlayHeader }]}>
+			<div class="b-header__inner">
+				<a href="/" class="b-header__logo">
+					<img src="/images/logo-white.png" alt={SITE_NAME} width="649" height="171" />
+				</a>
+				<nav class="b-nav" aria-label="グローバルナビ">
+					{nav.map((item) => (
+						<a href={item.href} class:list={{ "is-current": current === item.href }}>
+							{item.label}
+						</a>
+					))}
+					<a href={INSTAGRAM} class="b-nav__icon" aria-label="Instagram" target="_blank" rel="noopener">
+						<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>
+					</a>
+				</nav>
+				<button class="b-menu-btn" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="b-drawer">
+					<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9h16M4 15h16"/></svg>
+				</button>
+			</div>
+		</header>
+
+		<div class="b-drawer" id="b-drawer" hidden>
+			<nav aria-label="スマホ用メニュー">
+				<a href="/">トップ</a>
+				{nav.map((item) => <a href={item.href}>{item.label}</a>)}
+				<a href={INSTAGRAM} target="_blank" rel="noopener">Instagram</a>
+			</nav>
+			<a class="b-drawer__tel" href="tel:0245730008"><span>本社</span>024-573-0008</a>
+		</div>
+
+		<main id="main">
+			<slot />
+		</main>
+
+		<footer class="b-footer">
+			<div class="b-wrap">
+				<img class="b-footer__logo" src="/images/logo-white.png" alt={SITE_NAME} width="649" height="171" loading="lazy" />
+				<nav class="b-footer__nav" aria-label="フッターナビ">
+					<a href="/#mission">MISSION</a>
+					<a href="/service">SERVICE</a>
+					<a href="/works">WORKS</a>
+					<a href="/company">COMPANY</a>
+					<a href="/posts">NEWS</a>
+					<a href="/contact">CONTACT</a>
+				</nav>
+				<div class="b-footer__sns">
+					<a href={INSTAGRAM} class="b-pill" target="_blank" rel="noopener" aria-label="Instagramを開く">
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>
+						INSTAGRAM
+					</a>
+				</div>
+				<p class="b-footer__addr">
+					本社　福島県福島市鎌田御仮家51-1　TEL 024-573-0008<br />
+					郡山営業所　福島県本宮市本宮字鍋田145-1　TEL 0243-24-6390<br />
+					9:00〜17:00（日曜・祝日定休）
+				</p>
+				<div class="b-footer__copy">© BONDS ARCHITECT Co., Ltd.</div>
+			</div>
+		</footer>
+
+		<div class="b-fixbar" aria-label="お問い合わせ">
+			<a href="tel:0245730008">
+				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+				電話する
+			</a>
+			<a href="/contact" class="is-primary">WEBでお問い合わせ</a>
+		</div>
+
+		<script>
+			const btn = document.querySelector<HTMLButtonElement>(".b-menu-btn");
+			const drawer = document.getElementById("b-drawer");
+			btn?.addEventListener("click", () => {
+				const open = btn.getAttribute("aria-expanded") === "true";
+				btn.setAttribute("aria-expanded", String(!open));
+				btn.setAttribute("aria-label", open ? "メニューを開く" : "メニューを閉じる");
+				if (drawer) drawer.hidden = open;
+				document.body.classList.toggle("is-menu-open", !open);
+			});
+		</script>
+		<EmDashBodyEnd page={pageCtx} />
+	</body>
+</html>

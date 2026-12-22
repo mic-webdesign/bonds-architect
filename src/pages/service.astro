@@ -1,0 +1,76 @@
+---
+import Site from "../layouts/Site.astro";
+import PageHero from "../components/PageHero.astro";
+import ContactBand from "../components/ContactBand.astro";
+
+const services = [
+	{ id: "roof", no: "01", en: "Roof", jp: "屋根工事", img: "/images/service-roof.jpg",
+	  text: "勾配や耐久年数、ご予算に合わせて、最適な屋根材と工法をご提案します。金属・スレート・瓦まで、新築から葺き替えまで対応します。",
+	  tags: ["葺き替え", "カバー工法", "板金工事", "漆喰工事", "雨樋工事"], note: "対応屋根材：金属／スレート／瓦" },
+	{ id: "wall", no: "02", en: "Wall", jp: "外壁工事", img: "/images/service-wall.jpg",
+	  text: "サイディング工事が中心。レンガ調・木目調など本物の風合いを再現する外装コーディネートで、建物の印象を大きく変えます。",
+	  tags: ["鉄板サイディング", "断熱材一体型サイディング", "外装コーディネート"], note: "" },
+	{ id: "paint", no: "03", en: "Paint", jp: "塗装工事", img: "/images/service-paint.jpg",
+	  text: "外観の美しさだけでなく、機能性やメンテナンス性まで考えて、ご要望とご予算に合わせた塗装プランを設計します。",
+	  tags: ["外壁塗装", "屋根塗装", "付帯部塗装"], note: "" },
+	{ id: "waterproof", no: "04", en: "Waterproof", jp: "防水工事", img: "/images/service-waterproof.jpg",
+	  text: "ベランダ・屋上などの防水加工で、建物の種類や規模を問わず、長く安心して使える耐久性を守ります。",
+	  tags: ["ベランダ防水", "屋上防水"], note: "" },
+];
+const others = [
+	{ t: "建築工事", l: ["新築・増築・改築", "減築", "耐震補強"] },
+	{ t: "大工工事", l: ["基礎〜棟上げ", "造作・型枠", "柱・梁の補強", "木造リフォーム"] },
+	{ t: "タイル・ブロック", l: ["ブロック塀・外構", "レンガ積み・敷き", "タイル（乾式・湿式）", "ALCパネル"] },
+	{ t: "内装仕上", l: ["軽天・天井仕上", "壁張り・間仕切り", "防音工事", "畳・ふすま"] },
+];
+---
+<Site title="事業内容" current="/service" description="屋根・外壁・塗装・防水の外装4事業を中心に、建築・大工・内装、店舗・リノベーションまで一社で対応します。">
+	<PageHero en="Service" jp="事業内容" img="/images/service-roof.jpg" lead="屋根・外壁・塗装・防水の外装4事業を中心に、建築・大工・内装まで。ビルダー様の現場を一社でサポートします。" />
+	<nav class="b-anchors" aria-label="ページ内リンク">
+		<div class="b-wrap">
+			{services.map((s) => <a href={`#${s.id}`}>{s.en.toUpperCase()}</a>)}
+			<a href="#other">OTHER</a><a href="#reno">RENOVATION</a>
+		</div>
+	</nav>
+	<section class="b-section">
+		<div class="b-wrap">
+			{services.map((s, i) => (
+				<div id={s.id} class:list={["b-detail", { "b-detail--rev": i % 2 === 1 }]}>
+					<img src={s.img} alt={`${s.jp}のイメージ`} loading={i === 0 ? "eager" : "lazy"} />
+					<div>
+						<span class="b-en" style="font-size:13px;color:var(--b-muted);letter-spacing:.1em">{s.no} ｜ 04</span>
+						<div class="b-detail__name">{s.en}</div>
+						<h2>{s.jp}</h2>
+						<p class="b-lead">{s.text}</p>
+						<div class="b-tags">{s.tags.map((t) => <span>{t}</span>)}</div>
+						{s.note && <div class="b-note">{s.note}</div>}
+					</div>
+				</div>
+			))}
+		</div>
+	</section>
+	<section class="b-section" id="other">
+		<div class="b-wrap">
+			<div class="b-lbl">OTHER WORKS</div><span class="b-tick"></span>
+			<h2 class="b-h2">その他の工事</h2>
+			<div class="b-cols4">
+				{others.map((o) => <div><h3>{o.t}</h3><ul>{o.l.map((x) => <li>{x}</li>)}</ul></div>)}
+			</div>
+		</div>
+	</section>
+	<section class="b-section b-section--last" id="reno">
+		<div class="b-wrap b-reno" style="align-items:center">
+			<div>
+				<div class="b-lbl">SHOP &amp; RENOVATION</div><span class="b-tick"></span>
+				<h2 class="b-h2">店舗・事務所・<br />リノベーション</h2>
+				<p class="b-lead">外装で培った施工力を、店舗・事務所の内装や住宅のリノベーションにも。窓口ひとつで、空間をまるごとつくり変えます。</p>
+			</div>
+			<div class="b-reno__photos">
+				<figure><img src="/images/reno-main.jpg" alt="事務所の内装施工例" loading="lazy" /><figcaption>OFFICE</figcaption></figure>
+				<figure><img src="/images/reno-sub1.jpg" alt="住宅リノベーションの施工例" loading="lazy" /><figcaption>RENOVATION</figcaption></figure>
+				<figure><img src="/images/reno-sub2.jpg" alt="内装リフォームの施工例" loading="lazy" /><figcaption>INTERIOR</figcaption></figure>
+			</div>
+		</div>
+	</section>
+	<ContactBand />
+</Site>

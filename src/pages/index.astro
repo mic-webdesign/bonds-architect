@@ -1,194 +1,195 @@
 ---
-import {
-	getEmDashCollection,
-	getTermsForEntries,
-	getSiteSettings,
-} from "emdash";
-import Base from "../layouts/Base.astro";
-import PostCard from "../components/PostCard.astro";
-import { resolveBlogSiteIdentity } from "../utils/site-identity";
+import { getEmDashCollection } from "emdash";
+import Site from "../layouts/Site.astro";
 
-// Limit to what we render (1 featured + 6 grid). The DB does the slicing
-// instead of fetching every post and discarding the tail in JS.
-const POSTS_PER_PAGE = 7;
-
-const [{ entries: posts, cacheHint }, settings] = await Promise.all([
-	getEmDashCollection("posts", {
-		orderBy: { published_at: "desc" },
-		limit: POSTS_PER_PAGE + 1, // +1 to detect "view all" need
-	}),
-	getSiteSettings(),
-]);
-const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings);
-
+// お知らせ（CMSの投稿）を最新3件だけ表示する
+const { entries: posts, cacheHint } = await getEmDashCollection("posts", {
+	orderBy: { published_at: "desc" },
+	limit: 3,
+});
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 
-// Trim the lookahead post used to detect overflow
-const visiblePosts = posts.slice(0, POSTS_PER_PAGE);
-const hasMorePosts = posts.length > POSTS_PER_PAGE;
+const fmt = new Intl.DateTimeFormat("ja-JP", { year: "numeric", month: "2-digit", day: "2-digit" });
 
-// Find the first post with a featured image for the hero
-const featuredPost = visiblePosts.find((p) => p.data.featured_image);
-const featuredIndex = featuredPost ? visiblePosts.indexOf(featuredPost) : -1;
-
-// Get remaining posts (exclude featured if found, limit to 6 for grid)
-const gridPosts = visiblePosts
-	.filter((_, i) => i !== featuredIndex)
-	.slice(0, 6);
-
-// Single batched query for tags across the featured post + grid posts.
-// Avoids the N+1 pattern of calling getEntryTerms() per entry.
-// Bylines are already hydrated on entry.data.bylines by getEmDashCollection.
-const tagEntryIds = [
-	...(featuredPost ? [featuredPost.data.id] : []),
-	...gridPosts.map((p) => p.data.id),
+const services = [
+	{ no: "01", en: "Roof", desc: "屋根工事　葺き替え・カバー工法・板金・雨樋", img: "/images/service-roof.jpg", alt: "屋根工事のイメージ" },
+	{ no: "02", en: "Wall", desc: "外壁工事　金属・断熱材一体型サイディング", img: "/images/service-wall.jpg", alt: "外壁工事のイメージ" },
+	{ no: "03", en: "Paint", desc: "塗装工事", img: "/images/service-paint.jpg", alt: "塗装工事のイメージ" },
+	{ no: "04", en: "Waterproof", desc: "防水工事　ベランダ・屋上の防水加工", img: "/images/service-waterproof.jpg", alt: "防水工事のイメージ" },
 ];
-const tagsByEntry = await getTermsForEntries("posts", tagEntryIds, "tag");
 
-const featuredTags = featuredPost
-	? (tagsByEntry.get(featuredPost.data.id) ?? []).map((t) => ({
-			slug: t.slug,
-			label: t.label,
-		}))
-	: [];
-
-const gridPostsWithTags = gridPosts.map((post) => ({
-	post,
-	tags: (tagsByEntry.get(post.data.id) ?? []).map((t) => ({
-		slug: t.slug,
-		label: t.label,
-	})),
-}));
+const works = [
+	{ img: "/images/works-01.jpg", title: "新築外装一式", meta: "屋根・外壁・防水" },
+	{ img: "/images/works-02.jpg", title: "外装・外構", meta: "外壁・外構" },
+	{ img: "/images/works-03.jpg", title: "外壁工事", meta: "外壁・板金" },
+];
 ---
 
-<Base title={siteTitle} description={siteTagline}>
-	<header class="band intro">
-		<div class="frame home-intro">
-			<div>
-				<p class="eyebrow">Blog</p>
-				<h1 class="intro__title">{siteTitle}</h1>
-				{siteTagline && <p class="intro__subtitle">{siteTagline}</p>}
+<Site title="株式会社ボンズアーキテクト" overlayHeader>
+	<!-- メインビジュアル -->
+	<section class="b-mv" aria-label="メインビジュアル">
+		<img class="b-mv__img" src="/images/hero-office.jpg" alt="ボンズアーキテクト本社の外観" fetchpriority="high" />
+		<div class="b-mv__shade"></div>
+		<svg class="b-mv__lines" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#FFFFFF">
+			<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="#FFFFFF" stroke-width="1" /></pattern></defs>
+			<g stroke-width="1" opacity=".27"><path d="M240 0V900M480 0V900M720 0V900M960 0V900M1200 0V900M0 150H1440M0 390H1440M0 630H1440" /></g>
+			<g stroke-width="1.4" opacity=".85"><path d="M72 330H210A150 150 0 0 0 360 180V112" /><path d="M190 270V420M60 330H300" /></g>
+			<g stroke-width="1" opacity=".7" stroke-dasharray="7 6"><path d="M250 470A220 220 0 0 1 470 250H600" /><path d="M360 180V300" /></g>
+			<g stroke-width="1" opacity=".65"><path d="M420 140H900M860 120V250M960 255H1260" /></g>
+			<rect x="1050" y="120" width="150" height="120" fill="url(#hatch)" opacity=".6" stroke="none" />
+			<rect x="1050" y="120" width="150" height="120" stroke-width="1" opacity=".6" />
+			<g stroke-width="1" opacity=".54"><path d="M960 150L1380 570M1380 150L960 570" /></g>
+			<g stroke-width="1" opacity=".65" stroke-dasharray="22 6 3 6"><path d="M560 300H900M1320 610H1440" /></g>
+			<g stroke-width="1" opacity=".77"><path d="M560 288V312M548 300H572M900 288V312M888 300H912M410 132l-10 10M910 132l-10 10" /></g>
+		</svg>
+		<div class="b-mv__body">
+			<div class="b-mv__row">
+				<div class="b-mv__en">Good Bonds,</div>
+				<h1 class="b-mv__copy b-mv__copy--pc">心地よい繋がりが生む<br />最適で快適な建築コーディネート</h1>
 			</div>
-			<a
-				href="/rss.xml"
-				type="application/rss+xml"
-				class="btn btn--ghost btn--sm home-intro__rss"
-			>
-				<svg
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="1.75"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					aria-hidden="true"
-				>
-					<path d="M4 11a9 9 0 0 1 9 9"></path>
-					<path d="M4 4a16 16 0 0 1 16 16"></path>
-					<circle cx="5" cy="19" r="1"></circle>
-				</svg>
-				RSS feed
-			</a>
+			<div class="b-mv__rule" aria-hidden="true"><i></i><span></span></div>
+			<div class="b-mv__row">
+				<div class="b-mv__scroll">SCROLL</div>
+				<div class="b-mv__en b-mv__en--r">Great Homes.</div>
+			</div>
+			<p class="b-mv__copy b-mv__copy--sp" aria-hidden="true">心地よい繋がりが生む<br />最適で快適な建築コーディネート</p>
 		</div>
-	</header>
+	</section>
 
-	{
-		posts.length === 0 ? (
-			<section class="band section">
-				<div class="frame">
-					<div class="empty-state">
-						<h2 class="empty-state__title">No posts yet</h2>
-						<p class="empty-state__text">
-							Create your first post in the admin panel.
-						</p>
-						<div class="empty-state__actions">
-							<a href="/_emdash/admin/content/posts/new" class="btn">
-								Create a post
-							</a>
-						</div>
+	<!-- 企業理念 -->
+	<section class="b-mission" id="mission" aria-labelledby="mission-h">
+		<img class="b-mission__bg" src="/images/mission-bg.jpg" alt="" aria-hidden="true" loading="lazy" />
+		<div class="b-mission__body b-center">
+			<div class="b-lbl">MISSION</div><span class="b-tick"></span>
+			<h2 id="mission-h">建設業を、サービス業に。</h2>
+			<p>工事を請け負うだけではなく、ビルダー様の家づくりを支えるサービスでありたい。屋根・外壁・塗装・防水を軸に、迅速な対応と、ご予算や条件に寄り添った提案で、一棟一棟の価値を高めていきます。</p>
+			<p class="b-quote">企業が笑顔だと、未来は明るい。</p>
+			<a class="b-more" href="/company">VIEW MORE</a>
+		</div>
+	</section>
+
+	<!-- 事業内容 -->
+	<section aria-label="事業内容" class="b-svc">
+		{services.map((s, i) => (
+			<div class="b-svc__item">
+				<div class="b-svc__text">
+					<div class="b-svc__top">
+						{i === 0 && <div><div class="b-lbl">SERVICE</div><span class="b-tick"></span></div>}
+						<span class="b-svc__no">{s.no} ｜ 04</span>
+					</div>
+					<div>
+						<div class="b-svc__desc">{s.desc}</div>
+						<div class="b-svc__name">{s.en}</div>
 					</div>
 				</div>
-			</section>
-		) : (
-			<>
-				{featuredPost && (
-					<section class="band section">
-						<div class="frame">
-							<PostCard
-								post={featuredPost}
-								tags={featuredTags}
-								variant="feature"
-								headingLevel={2}
-								priority
-							/>
-						</div>
-					</section>
-				)}
+				<img class="b-svc__img" src={s.img} alt={s.alt} loading="lazy" />
+			</div>
+		))}
+	</section>
+	<div class="b-wrap" style="padding-top:72px">
+		<div class="b-other">
+			<span class="b-lbl">OTHER WORKS</span>
+			<span>建築工事</span><span>大工工事</span><span>タイル・ブロック工事</span><span>内装仕上工事</span>
+			<a class="b-more" href="/service">ALL SERVICES</a>
+		</div>
+	</div>
 
-				{gridPostsWithTags.length > 0 && (
-					<section class="band section" aria-labelledby="latest-posts">
-						<div class="frame">
-							<div class="section-head">
-								<h2 id="latest-posts" class="section-head__title">
-									Latest posts
-								</h2>
-								{hasMorePosts && (
-									<a href="/posts" class="arrow-link">
-										View all<span class="sr-only"> posts</span>
-										<svg
-											viewBox="0 0 24 24"
-											fill="none"
-											stroke="currentColor"
-											stroke-width="1.75"
-											stroke-linecap="round"
-											stroke-linejoin="round"
-											aria-hidden="true"
-										>
-											<path d="M5 12h14" />
-											<path d="m12 5 7 7-7 7" />
-										</svg>
-									</a>
-								)}
-							</div>
-							<div class="post-grid">
-								{gridPostsWithTags.map(({ post, tags }) => (
-									<PostCard
-										post={post}
-										tags={tags}
-										variant="card"
-										headingLevel={3}
-									/>
-								))}
-							</div>
-						</div>
-					</section>
-				)}
-			</>
-		)
-	}
-</Base>
+	<!-- 店舗・リノベーション -->
+	<section class="b-section" aria-labelledby="reno-h">
+		<div class="b-wrap b-reno">
+			<div>
+				<div class="b-lbl">SHOP &amp; RENOVATION</div><span class="b-tick"></span>
+				<h2 id="reno-h" class="b-h2">店舗も、住まいも。<br />空間をまるごと、<br />つくり変える。</h2>
+				<p class="b-lead">外装で培った確かな施工力を、店舗・事務所の設計施工や住宅のリノベーションにも。内装・大工・設備まで一社で手がけるから、打ち合わせから引き渡しまでの窓口はひとつです。</p>
+				<ul class="b-reno__list">
+					<li>店舗設計・内装</li>
+					<li>オフィス・事務所</li>
+					<li>リノベーション</li>
+				</ul>
+			</div>
+			<div class="b-reno__photos">
+				<figure><img src="/images/reno-main.jpg" alt="事務所の内装施工例" loading="lazy" /><figcaption>OFFICE</figcaption></figure>
+				<figure><img src="/images/reno-sub1.jpg" alt="住宅リノベーションの施工例" loading="lazy" /><figcaption>RENOVATION</figcaption></figure>
+				<figure><img src="/images/reno-sub2.jpg" alt="内装リフォームの施工例" loading="lazy" /><figcaption>INTERIOR</figcaption></figure>
+			</div>
+		</div>
+	</section>
 
-<style>
-	.home-intro {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: end;
-		gap: var(--spacing-6) var(--spacing-8);
-	}
+	<!-- 施工実績 -->
+	<section class="b-section" aria-labelledby="works-h">
+		<div class="b-wrap">
+			<div class="b-center"><div class="b-lbl">WORKS</div><span class="b-tick"></span></div>
+			<h2 id="works-h" class="b-h2 b-center">ビルダー様と手がけた、福島の住まい。</h2>
+			<div class="b-works">
+				{works.map((w, i) => (
+					<a class="b-work" href="/works">
+						<img src={w.img} alt={`施工事例：${w.title}`} loading="lazy" />
+						<span class="b-work__no">[ {String(i + 1).padStart(2, "0")} ]</span>
+						<span class="b-work__cap"><strong>{w.title}</strong><small>{w.meta}</small></span>
+					</a>
+				))}
+			</div>
+			<div class="b-center" style="margin-top:56px"><a class="b-more" href="/works">VIEW ALL WORKS</a></div>
+		</div>
+	</section>
 
-	/* Lifts the pill from the line box's bottom onto the last line's baseline */
-	.home-intro__rss {
-		margin-block-end: var(--spacing-2);
-	}
+	<!-- ギャラリー -->
+	<section class="b-section" aria-label="ギャラリー">
+		<div class="b-center" style="padding-bottom:64px"><div class="b-lbl">GALLERY</div><span class="b-tick"></span></div>
+		<div class="b-gallery">
+			<img class="r-wide" src="/images/gallery-01.jpg" alt="夕景の外観" loading="lazy" />
+			<div class="b-gallery__row b-gallery__row--3">
+				<img class="r-sq" src="/images/gallery-02.jpg" alt="黒い外壁と植栽の玄関" loading="lazy" />
+				<img class="r-sq" src="/images/gallery-03.jpg" alt="夜の木格子と植栽" loading="lazy" />
+				<img class="r-sq" src="/images/gallery-04.jpg" alt="黒いサイディングの外観" loading="lazy" />
+			</div>
+			<div class="b-gallery__row b-gallery__row--2">
+				<img class="r-tall" src="/images/gallery-05.jpg" alt="黒い鉄骨階段" loading="lazy" />
+				<img class="r-tall" src="/images/gallery-06.jpg" alt="夜の中庭テラス" loading="lazy" />
+			</div>
+			<div class="b-gallery__row b-gallery__row--3">
+				<img class="r-sq" src="/images/gallery-07.jpg" alt="木の天井と階段" loading="lazy" />
+				<img class="r-sq" src="/images/gallery-08.jpg" alt="黒いキッチン" loading="lazy" />
+				<img class="r-sq" src="/images/gallery-09.jpg" alt="木の天井のLDK" loading="lazy" />
+			</div>
+			<div class="b-gallery__row b-gallery__row--2">
+				<img class="r-tall" src="/images/gallery-10.jpg" alt="植栽の通路" loading="lazy" />
+				<img class="r-tall" src="/images/gallery-11.jpg" alt="黒い壁と植栽" loading="lazy" />
+			</div>
+		</div>
+	</section>
 
-	@media (max-width: 720px) {
-		.home-intro {
-			grid-template-columns: minmax(0, 1fr);
-		}
+	<!-- お知らせ（CMS） -->
+	{posts.length > 0 && (
+		<section class="b-section" aria-labelledby="news-h">
+			<div class="b-wrap">
+				<div class="b-lbl">NEWS</div><span class="b-tick"></span>
+				<h2 id="news-h" class="b-h2">お知らせ</h2>
+				<ul style="list-style:none;margin:40px 0 0;padding:0;border-top:1px solid var(--b-line)">
+					{posts.map((p) => (
+						<li style="border-bottom:1px solid var(--b-line)">
+							<a href={`/posts/${p.id}`} style="display:flex;gap:32px;flex-wrap:wrap;padding:22px 0;text-decoration:none">
+								<span class="b-en" style="color:var(--b-muted);min-width:110px">{p.data.publishedAt ? fmt.format(p.data.publishedAt) : ""}</span>
+								<span>{p.data.title}</span>
+							</a>
+						</li>
+					))}
+				</ul>
+				<div style="margin-top:32px"><a class="b-more" href="/posts">VIEW ALL</a></div>
+			</div>
+		</section>
+	)}
 
-		.home-intro__rss {
-			justify-self: start;
-			margin-block-end: 0;
-		}
-	}
-</style>
+	<!-- お問い合わせ -->
+	<section class="b-cta b-section" style="margin-top:160px;padding-top:0">
+		<div class="b-cta__body b-wrap">
+			<div class="b-lbl">CONTACT</div><span class="b-tick" style="margin:10px auto 0"></span>
+			<h2 class="b-h2">ご相談・お見積り</h2>
+			<p class="b-lead">WEBは24時間受付。お急ぎの方は本社までお電話ください。</p>
+			<div class="b-cta__btns">
+				<a class="b-btn" href="/contact">WEBでお問い合わせ</a>
+				<a class="b-btn b-btn--ghost" href="tel:0245730008"><small>本社</small>024-573-0008</a>
+			</div>
+		</div>
+	</section>
+</Site>

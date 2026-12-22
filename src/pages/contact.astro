@@ -1,0 +1,45 @@
+---
+import Site from "../layouts/Site.astro";
+import PageHero from "../components/PageHero.astro";
+const kinds = ["屋根", "外壁", "塗装", "防水", "建築・大工", "店舗・リノベーション", "その他"];
+---
+<Site title="お問い合わせ" current="/contact" description="工事のご相談・お見積りのご依頼はこちら。WEBは24時間受付、お急ぎの方はお電話ください。">
+	<PageHero en="Contact" jp="お問い合わせ" img="/images/gallery-02.jpg" lead="工事のご相談・お見積りのご依頼は、フォームまたはお電話で承ります。WEBは24時間受付です。" />
+	<section class="b-section b-section--last" style="padding-top:120px">
+		<div class="b-wrap b-contact">
+			<div>
+				<div class="b-lbl">TEL</div><span class="b-tick"></span>
+				<h2 class="b-h2">お電話でのご相談</h2>
+				<div class="b-tel"><small>本社（福島市）</small><a href="tel:0245730008">024-573-0008</a></div>
+				<div class="b-tel"><small>郡山営業所（本宮市）</small><a href="tel:0243246390">0243-24-6390</a></div>
+				<p style="margin:20px 0 0;font-size:13px;color:var(--b-muted)">受付　9:00〜17:00（日曜・祝日定休）</p>
+			</div>
+			<form class="b-form" onsubmit="return false">
+				<div class="b-lbl">WEB FORM</div>
+				<fieldset>
+					<legend>お客様区分<span class="req">必須</span></legend>
+					<div class="b-opts">
+						<label><input type="radio" name="kind" checked />ハウスメーカー・工務店</label>
+						<label><input type="radio" name="kind" />設計事務所・その他法人</label>
+						<label><input type="radio" name="kind" />個人のお客様</label>
+					</div>
+				</fieldset>
+				<div class="b-grid2">
+					<label>会社名<input type="text" name="company" autocomplete="organization" /></label>
+					<label>お名前<span class="req">必須</span><input type="text" name="name" autocomplete="name" required /></label>
+					<label>電話番号<span class="req">必須</span><input type="tel" name="tel" autocomplete="tel" required /></label>
+					<label>メールアドレス<span class="req">必須</span><input type="email" name="email" autocomplete="email" required /></label>
+				</div>
+				<fieldset>
+					<legend>ご相談の工事（複数可）</legend>
+					<div class="b-opts">{kinds.map((k) => <label><input type="checkbox" name="work" value={k} />{k}</label>)}</div>
+				</fieldset>
+				<label>現場の所在地<input type="text" name="site" /></label>
+				<label>ご相談内容<span class="req">必須</span><textarea name="message" required></textarea></label>
+				<label style="display:flex;align-items:center;gap:10px;min-height:44px"><input type="checkbox" required /><span>個人情報の取り扱いに同意する</span></label>
+				<button type="submit" disabled>確認画面へ</button>
+				<p class="b-form__note">※フォームの送信機能は準備中です。お急ぎの方はお電話ください。</p>
+			</form>
+		</div>
+	</section>
+</Site>
