@@ -1,0 +1,37 @@
+---
+import Site from "../layouts/Site.astro";
+import PageHero from "../components/PageHero.astro";
+import ContactBand from "../components/ContactBand.astro";
+
+const jobs = [
+	{ title: "外装工事スタッフ（屋根・外壁・板金）", rows: [["仕事内容", "住宅の屋根・外壁・雨樋などの施工。未経験の方は先輩と一緒に現場で覚えていただきます。"], ["勤務地", "本社（福島市）／郡山営業所（本宮市）"], ["勤務時間", "9:00〜17:00（日曜・祝日休み）"], ["給与・待遇", "［確定後に掲載］"]] },
+	{ title: "施工管理", rows: [["仕事内容", "ビルダー様との打ち合わせ、現場の工程・品質・安全の管理。"], ["勤務地", "本社（福島市）／郡山営業所（本宮市）"], ["勤務時間", "9:00〜17:00（日曜・祝日休み）"], ["給与・待遇", "［確定後に掲載］"]] },
+];
+---
+<Site title="採用情報" current="/recruit" description="株式会社ボンズアーキテクトの採用情報。屋根・外壁などの外装工事で、福島の住まいを一緒に支える仲間を募集しています。">
+	<PageHero en="Recruit" jp="採用情報" img="/images/gallery-05.jpg" lead="建設業を、サービス業に。福島の住まいを一緒に支える仲間を募集しています。" />
+	<section class="b-section">
+		<div class="b-wrap b-two">
+			<img src="/images/hero-office.jpg" alt="ボンズアーキテクト本社" style="width:100%;aspect-ratio:4 / 5;object-fit:cover" loading="lazy" />
+			<div>
+				<div class="b-lbl">MESSAGE</div><span class="b-tick"></span>
+				<h2 class="b-h2">企業が笑顔だと、<br />未来は明るい。</h2>
+				<p class="b-lead">私たちは、工事を請け負うだけでなく、ビルダー様の家づくりを支える「サービス業」として仕事をしています。経験の有無は問いません。ものづくりが好きな方、人の役に立つ仕事がしたい方をお待ちしています。［採用メッセージは確定後に差し替え］</p>
+			</div>
+		</div>
+	</section>
+	<section class="b-section b-section--last">
+		<div class="b-wrap">
+			<div class="b-lbl">JOBS</div><span class="b-tick"></span>
+			<h2 class="b-h2">募集要項</h2>
+			{jobs.map((j) => (
+				<div class="b-table" style="margin-top:56px">
+					<h3 class="b-min" style="margin:0;font-size:20px">{j.title}</h3>
+					<dl>{j.rows.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+				</div>
+			))}
+			<p class="b-lead" style="margin-top:56px">応募・見学のご相談は、お電話（本社 024-573-0008）またはお問い合わせフォームからお気軽にどうぞ。</p>
+		</div>
+	</section>
+	<ContactBand />
+</Site>
