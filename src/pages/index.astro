@@ -1,6 +1,8 @@
 ---
 import { getEmDashCollection } from "emdash";
 import Site from "../layouts/Site.astro";
+import { Image } from "emdash/ui";
+import { getWorks, coverOf, metaOf, hOf } from "../lib/works";
 
 // お知らせ（CMSの投稿）を最新3件だけ表示する
 const { entries: posts, cacheHint } = await getEmDashCollection("posts", {
@@ -8,6 +10,11 @@ const { entries: posts, cacheHint } = await getEmDashCollection("posts", {
 	limit: 3,
 });
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+// 施工実績：「トップページに載せる」をオンにしたものを優先して3件。足りなければ新しい順で埋める
+const { works: allWorks, cacheHint: worksHint } = await getWorks();
+if (Astro.cache?.enabled) Astro.cache.set(worksHint);
+const topWorks = [...allWorks.filter((w) => w.data.featured), ...allWorks.filter((w) => !w.data.featured)].slice(0, 3);
 
 const fmt = new Intl.DateTimeFormat("ja-JP", { year: "numeric", month: "2-digit", day: "2-digit" });
 
@@ -121,13 +128,24 @@ const works = [
 			<div class="b-center"><div class="b-lbl">WORKS</div><span class="b-tick"></span></div>
 			<h2 id="works-h" class="b-h2 b-center">ビルダー様と手がけた、福島の住まい。</h2>
 			<div class="b-works">
-				{works.map((w, i) => (
-					<a class="b-work" href="/works">
-						<img src={w.img} alt={`施工事例：${w.title}`} loading="lazy" />
-						<span class="b-work__no">[ {String(i + 1).padStart(2, "0")} ]</span>
-						<span class="b-work__cap"><strong>{w.title}</strong><small>{w.meta}</small></span>
-					</a>
-				))}
+				{topWorks.length > 0
+					? topWorks.map((w, i) => {
+						const cover = coverOf(w);
+						return (
+							<a class="b-work" href={`/works/${w.id}`}>
+								{cover && <Image image={cover} alt={`施工事例：${w.data.title}`} width={720} height={hOf(cover, 720)} />}
+								<span class="b-work__no">[ {String(i + 1).padStart(2, "0")} ]</span>
+								<span class="b-work__cap"><strong>{w.data.title}</strong><small>{metaOf(w)}</small></span>
+							</a>
+						);
+					})
+					: works.map((w, i) => (
+						<a class="b-work" href="/works">
+							<img src={w.img} alt={`施工事例：${w.title}`} loading="lazy" />
+							<span class="b-work__no">[ {String(i + 1).padStart(2, "0")} ]</span>
+							<span class="b-work__cap"><strong>{w.title}</strong><small>{w.meta}</small></span>
+						</a>
+					))}
 			</div>
 			<div class="b-center" style="margin-top:56px"><a class="b-more" href="/works">VIEW ALL WORKS</a></div>
 		</div>

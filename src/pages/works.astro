@@ -2,26 +2,13 @@
 import Site from "../layouts/Site.astro";
 import PageHero from "../components/PageHero.astro";
 import ContactBand from "../components/ContactBand.astro";
+import { Image } from "emdash/ui";
+import { getWorks, WORK_FILTERS, filterKey, coverOf, labelOf, metaOf } from "../lib/works";
 
-// 仮の実績データ。物件名・元請け・地域は確定後に差し替える（将来はCMSのコレクション化を想定）
-const works: { img: string; cat: string; label: string; href?: string; title?: string }[] = [
-	{ img: "/images/works/demo/01.jpg", cat: "exterior", label: "新築／外装一式", href: "/works/demo", title: "黒いサイディングの二階建て住宅" },
-	{ img: "/images/works-02.jpg", cat: "exterior", label: "新築／外装・外構" },
-	{ img: "/images/works-03.jpg", cat: "wall", label: "新築／外壁" },
-	{ img: "/images/gallery-02.jpg", cat: "wall", label: "新築／外壁・外構" },
-	{ img: "/images/gallery-04.jpg", cat: "wall", label: "新築／外壁" },
-	{ img: "/images/gallery-03.jpg", cat: "exterior", label: "新築／外構" },
-	{ img: "/images/gallery-07.jpg", cat: "interior", label: "新築／内装" },
-	{ img: "/images/reno-main.jpg", cat: "reno", label: "改修／事務所内装" },
-	{ img: "/images/reno-sub1.jpg", cat: "reno", label: "リノベーション／住宅内装" },
-];
-const filters = [
-	{ key: "all", label: "すべて" },
-	{ key: "exterior", label: "外装一式" },
-	{ key: "wall", label: "外壁" },
-	{ key: "interior", label: "内装" },
-	{ key: "reno", label: "店舗・リノベーション" },
-];
+// 管理画面の「施工実績」で公開したものを新しい順に表示する
+const { works: entries, cacheHint } = await getWorks();
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+const filters = WORK_FILTERS;
 ---
 <Site title="施工実績" current="/works" description="ハウスメーカー・工務店様と手がけた、福島県内の施工実績をご紹介します。">
 	<PageHero en="Works" jp="施工実績" img="/images/gallery-01.jpg" lead="ハウスメーカー・工務店様と手がけた、福島県内の現場をご紹介します。" />
@@ -32,15 +19,22 @@ const filters = [
 				{filters.map((f, i) => <button type="button" data-filter={f.key} aria-pressed={i === 0 ? "true" : "false"}>{f.label}</button>)}
 			</div>
 			<div class="b-cards">
-				{works.map((w, i) => { const Tag = w.href ? "a" : "article"; return (
-					<Tag class="b-card" data-cat={w.cat} {...(w.href ? { href: w.href } : {})}>
-						<figure><img src={w.img} alt={`施工事例：${w.label}`} loading="lazy" /><span>[ {String(i + 1).padStart(2, "0")} ]</span></figure>
-						<div class="b-card__cat">{w.label}</div>
-						<h3>{w.title ?? "［物件名］"}</h3>
-						<div class="b-card__meta">元請け［ビルダー名］／［地域］</div>
-					</Tag>
-				); })}
+				{entries.map((w, i) => {
+					const cover = coverOf(w);
+					return (
+						<a class="b-card" href={`/works/${w.id}`} data-cat={filterKey(w.data.filter)}>
+							<figure>
+								{cover ? <Image image={cover} alt={`施工事例：${w.data.title}`} width={640} height={427} /> : <div class="b-card__noimg"></div>}
+								<span>[ {String(i + 1).padStart(2, "0")} ]</span>
+							</figure>
+							<div class="b-card__cat">{labelOf(w)}</div>
+							<h3>{w.data.title}</h3>
+							<div class="b-card__meta">{metaOf(w)}</div>
+						</a>
+					);
+				})}
 			</div>
+			{entries.length === 0 && <p class="b-empty">施工実績は準備中です。</p>}
 		</div>
 	</section>
 	<ContactBand />

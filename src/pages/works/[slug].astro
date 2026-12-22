@@ -1,0 +1,248 @@
+---
+import { getEmDashEntry, decodeSlug } from "emdash";
+import { Image } from "emdash/ui";
+import Site from "../../layouts/Site.astro";
+import ContactBand from "../../components/ContactBand.astro";
+import { getWorks, labelOf, photosOf, hOf, type WorkEntry } from "../../lib/works";
+
+// 施工事例の詳細。中身は管理画面の「施工実績」から読み込む
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite("/404");
+const { entry, error, cacheHint } = await getEmDashEntry("works", slug);
+if (error) console.error(error);
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+if (!entry) return Astro.rewrite("/404");
+const w = entry as unknown as WorkEntry;
+const d = w.data;
+
+const photos = photosOf(w);
+const total = String(photos.length).padStart(2, "0");
+const title = d.title;
+const altOf = (i: number) => `${title}：${photos[i]?.caption || `写真${i + 1}`}`;
+
+// 一覧での並び順から番号と前後の事例を決める
+const { works: all } = await getWorks();
+const pos = all.findIndex((x) => x.id === w.id);
+const no = String((pos >= 0 ? pos : 0) + 1).padStart(2, "0");
+const prev = pos > 0 ? all[pos - 1] : null;
+const next = pos >= 0 && pos < all.length - 1 ? all[pos + 1] : null;
+
+const spec = (
+	[
+		["所在地", d.location],
+		["元請け", d.builder],
+		["工事内容", d.scope],
+		["使用材料", d.materials],
+		["工期", d.period],
+		["竣工", d.completed],
+	] as [string, string | null | undefined][]
+).filter(([, v]) => v && v.trim());
+
+const cover = photos[0]?.image;
+const ogImage = cover?.meta?.storageKey ? `/_emdash/api/media/file/${cover.meta.storageKey}` : undefined;
+const description = d.summary || `${title}（${labelOf(w)}）の施工事例です。`;
+---
+<Site title={title} current="/works" description={description} image={ogImage}>
+	<section class="b-wd">
+		<div class="b-wrap">
+			<nav class="b-crumb" aria-label="パンくずリスト"><a href="/">TOP</a>　／　<a href="/works">施工実績</a>　／　{title}</nav>
+			<div class="b-wd__head">
+				<div>
+					<div class="b-lbl">WORKS　[ {no} ]</div><span class="b-tick"></span>
+					<h1 class="b-wd__title">{title}</h1>
+				</div>
+				<div class="b-wd__cat">
+					<span>{labelOf(w)}</span>
+					{d.work_types?.length ? <div class="b-tags">{d.work_types.map((t) => <span>{t}</span>)}</div> : null}
+				</div>
+			</div>
+
+			<!-- 写真ビューア：左に大きな写真、右に一覧 -->
+			<div class="b-viewer" data-viewer>
+				<div class="b-viewer__main">
+					<div class="b-viewer__stage">
+						{photos.length > 0 && (
+							<div class="b-viewer__img is-active" data-i="0"><Image image={photos[0].image} alt={altOf(0)} width={1280} height={hOf(photos[0].image, 1280)} priority /></div>
+						)}
+						<button class="b-viewer__nav b-viewer__nav--prev" type="button" aria-label="前の写真">
+							<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+						</button>
+						<button class="b-viewer__nav b-viewer__nav--next" type="button" aria-label="次の写真">
+							<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+						</button>
+						<button class="b-viewer__zoom" type="button" aria-label="写真を全画面で見る">
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+						</button>
+						<div class="b-viewer__bar"><i></i></div>
+					</div>
+					<div class="b-viewer__info">
+						<span class="b-viewer__count"><b data-current>01</b> / {total}</span>
+						<span class="b-viewer__cap" data-caption aria-live="polite">{photos[0]?.caption ?? ""}</span>
+					</div>
+					{photos.slice(1).map((p, k) => (
+						<template data-slide={k + 1}><div class="b-viewer__img" data-i={k + 1}><Image image={p.image} alt={altOf(k + 1)} width={1280} height={hOf(p.image, 1280)} /></div></template>
+					))}
+				</div>
+				<div class="b-viewer__side">
+					<ul class="b-viewer__thumbs" aria-label="写真の一覧">
+						{photos.map((p, i) => (
+							<li>
+								<button type="button" data-index={i} data-cap={p.caption ?? ""} aria-label={`${i + 1}枚目：${p.caption ?? ""}`} aria-current={i === 0 ? "true" : undefined}>
+									<Image image={p.image} alt="" width={240} height={160} loading={i < 9 ? "eager" : "lazy"} />
+								</button>
+							</li>
+						))}
+					</ul>
+				</div>
+			</div>
+
+			<!-- 物件概要 -->
+			<div class="b-wd__body">
+				<div>
+					<div class="b-lbl">OUTLINE</div><span class="b-tick"></span>
+					{d.summary ? <p class="b-wd__lead">{d.summary}</p> : null}
+				</div>
+				{spec.length > 0 && (
+					<dl class="b-wd__spec">
+						{spec.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+					</dl>
+				)}
+			</div>
+
+			<nav class="b-wd__pager" aria-label="ほかの施工事例">
+				{prev ? <a href={`/works/${prev.id}`} class="b-wd__pager-prev"><small>PREV</small>{prev.data.title}</a> : <span></span>}
+				<a href="/works" class="b-wd__pager-list">施工実績一覧へ</a>
+				{next ? <a href={`/works/${next.id}`} class="b-wd__pager-next"><small>NEXT</small>{next.data.title}</a> : <span></span>}
+			</nav>
+		</div>
+	</section>
+
+	<!-- 全画面表示 -->
+	<dialog class="b-lightbox" aria-label="写真の全画面表示">
+		<div class="b-lightbox__img"></div>
+		<p class="b-lightbox__cap"><b data-current>01</b> / {total}　<span data-caption>{photos[0]?.caption ?? ""}</span></p>
+		<button class="b-lightbox__close" type="button" aria-label="閉じる">
+			<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+		</button>
+		<button class="b-viewer__nav b-viewer__nav--prev" type="button" aria-label="前の写真">
+			<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+		</button>
+		<button class="b-viewer__nav b-viewer__nav--next" type="button" aria-label="次の写真">
+			<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+		</button>
+	</dialog>
+
+	<ContactBand />
+</Site>
+
+<script>
+	const root = document.querySelector<HTMLElement>("[data-viewer]");
+	const box = document.querySelector<HTMLDialogElement>(".b-lightbox");
+	if (root && box) {
+		const thumbs = Array.from(root.querySelectorAll<HTMLButtonElement>(".b-viewer__thumbs button"));
+		const stage = root.querySelector<HTMLElement>(".b-viewer__stage")!;
+		const bar = root.querySelector<HTMLElement>(".b-viewer__bar i")!;
+		const boxImg = box.querySelector<HTMLElement>(".b-lightbox__img")!;
+		let index = 0;
+		const pad = (n: number) => String(n + 1).padStart(2, "0");
+
+		// 2枚目以降は <template> に入っていて、初めて表示するときに組み立てる
+		function slide(n: number): HTMLElement | null {
+			let el = stage.querySelector<HTMLElement>(`.b-viewer__img[data-i="${n}"]`);
+			if (!el) {
+				const tpl = root!.querySelector<HTMLTemplateElement>(`template[data-slide="${n}"]`);
+				if (!tpl) return null;
+				el = (tpl.content.firstElementChild as HTMLElement).cloneNode(true) as HTMLElement;
+				stage.insertBefore(el, stage.querySelector(".b-viewer__nav"));
+			}
+			return el;
+		}
+		function imgOf(el: HTMLElement) { return el.querySelector("img")!; }
+
+		function show(next: number) {
+			if (thumbs.length < 2) return;
+			const n = (next + thumbs.length) % thumbs.length;
+			if (n === index) return;
+			const dir = n > index ? 1 : -1;
+			const from = slide(index);
+			const to = slide(n);
+			index = n;
+			if (!to) return;
+			to.style.setProperty("--dir", String(dir));
+			const img = imgOf(to);
+			const swap = () => {
+				if (index !== n) return; // 読み込み中に別の写真が選ばれた
+				to.classList.add("is-active");
+				from?.classList.remove("is-active");
+			};
+			if (img.complete) requestAnimationFrame(swap);
+			else { img.loading = "eager"; img.addEventListener("load", swap, { once: true }); img.addEventListener("error", swap, { once: true }); }
+
+			const t = thumbs[n];
+			const cap = t.dataset.cap ?? "";
+			thumbs.forEach((b, i) => (i === n ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
+			document.querySelectorAll("[data-current]").forEach((el) => (el.textContent = pad(n)));
+			document.querySelectorAll("[data-caption]").forEach((el) => (el.textContent = cap));
+			bar.style.transform = `scaleX(${(n + 1) / thumbs.length})`;
+			if (box!.open) fillBox();
+
+			// 一覧の中で選んだ写真が見えるようにスクロール
+			const list = t.closest("ul")!;
+			const li = t.parentElement!;
+			if (list.scrollHeight > list.clientHeight + 2) list.scrollTo({ top: li.offsetTop - list.clientHeight / 2 + li.clientHeight / 2, behavior: "smooth" });
+			else list.scrollTo({ left: li.offsetLeft - list.clientWidth / 2 + li.clientWidth / 2, behavior: "smooth" });
+
+			// 次の写真を先に組み立てて読み込んでおく
+			const ahead = slide((n + 1) % thumbs.length);
+			if (ahead) imgOf(ahead).loading = "eager";
+		}
+
+		function fillBox() {
+			const src = imgOf(slide(index)!);
+			const img = src.cloneNode() as HTMLImageElement;
+			img.removeAttribute("style");
+			img.setAttribute("sizes", "100vw");
+			img.loading = "eager";
+			boxImg.replaceChildren(img);
+		}
+
+		bar.style.transform = `scaleX(${1 / Math.max(thumbs.length, 1)})`;
+		thumbs.forEach((b, i) => b.addEventListener("click", () => show(i)));
+		root.querySelector(".b-viewer__nav--prev")!.addEventListener("click", () => show(index - 1));
+		root.querySelector(".b-viewer__nav--next")!.addEventListener("click", () => show(index + 1));
+		box.querySelector(".b-viewer__nav--prev")!.addEventListener("click", () => show(index - 1));
+		box.querySelector(".b-viewer__nav--next")!.addEventListener("click", () => show(index + 1));
+		if (thumbs.length < 2) root.classList.add("is-single");
+
+		// 全画面
+		const open = () => { fillBox(); box.showModal(); (window as any).__lenis?.stop(); };
+		root.querySelector(".b-viewer__zoom")!.addEventListener("click", open);
+		stage.addEventListener("dblclick", open);
+		box.querySelector(".b-lightbox__close")!.addEventListener("click", () => box.close());
+		box.addEventListener("click", (e) => { if (e.target === box) box.close(); });
+		box.addEventListener("close", () => (window as any).__lenis?.start());
+
+		// 矢印キー（ビューアが画面内にあるとき、または全画面のとき）
+		let inView = true;
+		new IntersectionObserver(([e]) => (inView = e.isIntersecting)).observe(stage);
+		document.addEventListener("keydown", (e) => {
+			if (!(box.open || inView)) return;
+			if ((e.target as HTMLElement).closest("input, textarea, select")) return;
+			if (e.key === "ArrowRight") { e.preventDefault(); show(index + 1); }
+			if (e.key === "ArrowLeft") { e.preventDefault(); show(index - 1); }
+		});
+
+		// スワイプ
+		const swipe = (el: HTMLElement) => {
+			let x0 = 0, y0 = 0;
+			el.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+			el.addEventListener("touchend", (e) => {
+				const dx = e.changedTouches[0].clientX - x0;
+				const dy = e.changedTouches[0].clientY - y0;
+				if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) show(index + (dx < 0 ? 1 : -1));
+			}, { passive: true });
+		};
+		swipe(stage);
+		swipe(box);
+	}
+</script>

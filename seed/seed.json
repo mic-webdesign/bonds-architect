@@ -7,8 +7,8 @@
 		"author": "EmDash"
 	},
 	"settings": {
-		"title": "My Blog",
-		"tagline": "Thoughts on building for the web"
+		"title": "株式会社ボンズアーキテクト",
+		"tagline": "心地よい繋がりが生む 最適で快適な建築コーディネート"
 	},
 	"collections": [
 		{
@@ -16,7 +16,13 @@
 			"label": "Posts",
 			"labelSingular": "Post",
 			"urlPattern": "/posts/{slug}",
-			"supports": ["drafts", "revisions", "preview", "search", "seo"],
+			"supports": [
+				"drafts",
+				"revisions",
+				"preview",
+				"search",
+				"seo"
+			],
 			"commentsEnabled": true,
 			"fields": [
 				{
@@ -49,7 +55,13 @@
 			"label": "Pages",
 			"labelSingular": "Page",
 			"urlPattern": "/pages/{slug}",
-			"supports": ["drafts", "revisions", "preview", "search", "seo"],
+			"supports": [
+				"drafts",
+				"revisions",
+				"preview",
+				"search",
+				"seo"
+			],
 			"fields": [
 				{
 					"slug": "title",
@@ -65,6 +77,137 @@
 					"searchable": true
 				}
 			]
+		},
+		{
+			"slug": "works",
+			"label": "施工実績",
+			"labelSingular": "施工実績",
+			"description": "施工事例。公開すると施工実績の一覧・詳細ページとトップのWORKSに表示されます。",
+			"supports": [
+				"drafts",
+				"revisions",
+				"preview",
+				"search"
+			],
+			"urlPattern": "/works/{slug}",
+			"fields": [
+				{
+					"slug": "title",
+					"label": "物件名",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "kind",
+					"label": "種別",
+					"type": "select",
+					"required": true,
+					"validation": {
+						"options": [
+							"新築",
+							"改修",
+							"リノベーション",
+							"店舗"
+						]
+					}
+				},
+				{
+					"slug": "filter",
+					"label": "一覧の絞り込み",
+					"type": "select",
+					"required": true,
+					"validation": {
+						"options": [
+							"外装一式",
+							"外壁",
+							"内装",
+							"店舗・リノベーション"
+						]
+					}
+				},
+				{
+					"slug": "work_types",
+					"label": "工事の種類",
+					"type": "multiSelect",
+					"validation": {
+						"options": [
+							"屋根工事",
+							"外壁工事",
+							"板金工事",
+							"塗装工事",
+							"防水工事",
+							"大工工事",
+							"内装工事",
+							"タイル・ブロック工事",
+							"店舗内装"
+						]
+					}
+				},
+				{
+					"slug": "photos",
+					"label": "写真（1枚目が表紙）",
+					"type": "repeater",
+					"required": true,
+					"validation": {
+						"minItems": 1,
+						"subFields": [
+							{
+								"slug": "image",
+								"label": "写真",
+								"type": "image",
+								"required": true
+							},
+							{
+								"slug": "caption",
+								"label": "説明（外観・LDKなど）",
+								"type": "string"
+							}
+						]
+					}
+				},
+				{
+					"slug": "summary",
+					"label": "説明文",
+					"type": "text",
+					"searchable": true
+				},
+				{
+					"slug": "location",
+					"label": "所在地",
+					"type": "string"
+				},
+				{
+					"slug": "builder",
+					"label": "元請け",
+					"type": "string"
+				},
+				{
+					"slug": "scope",
+					"label": "工事内容",
+					"type": "string"
+				},
+				{
+					"slug": "materials",
+					"label": "使用材料",
+					"type": "string"
+				},
+				{
+					"slug": "period",
+					"label": "工期",
+					"type": "string"
+				},
+				{
+					"slug": "completed",
+					"label": "竣工",
+					"type": "string"
+				},
+				{
+					"slug": "featured",
+					"label": "トップページに載せる",
+					"type": "boolean"
+				}
+			]
 		}
 	],
 	"taxonomies": [
@@ -73,7 +216,9 @@
 			"label": "Categories",
 			"labelSingular": "Category",
 			"hierarchical": true,
-			"collections": ["posts"],
+			"collections": [
+				"posts"
+			],
 			"terms": [
 				{
 					"slug": "development",
@@ -94,7 +239,9 @@
 			"label": "Tags",
 			"labelSingular": "Tag",
 			"hierarchical": false,
-			"collections": ["posts"],
+			"collections": [
+				"posts"
+			],
 			"terms": [
 				{
 					"slug": "webdev",
@@ -223,7 +370,12 @@
 			"slug": "newsletter-signup",
 			"title": "Newsletter Signup",
 			"description": "A call-to-action block for newsletter subscriptions",
-			"keywords": ["newsletter", "subscribe", "email", "cta"],
+			"keywords": [
+				"newsletter",
+				"subscribe",
+				"email",
+				"cta"
+			],
 			"source": "theme",
 			"content": [
 				{
@@ -256,7 +408,11 @@
 			"slug": "about-author",
 			"title": "About the Author",
 			"description": "Brief author bio for use in posts or pages",
-			"keywords": ["author", "bio", "about"],
+			"keywords": [
+				"author",
+				"bio",
+				"about"
+			],
 			"source": "theme",
 			"content": [
 				{
@@ -411,8 +567,12 @@
 					}
 				],
 				"taxonomies": {
-					"category": ["development"],
-					"tag": ["opinion"]
+					"category": [
+						"development"
+					],
+					"tag": [
+						"opinion"
+					]
 				}
 			},
 			{
@@ -498,8 +658,13 @@
 					}
 				],
 				"taxonomies": {
-					"category": ["development"],
-					"tag": ["webdev", "opinion"]
+					"category": [
+						"development"
+					],
+					"tag": [
+						"webdev",
+						"opinion"
+					]
 				}
 			},
 			{
@@ -580,8 +745,12 @@
 					]
 				},
 				"taxonomies": {
-					"category": ["notes"],
-					"tag": ["opinion"]
+					"category": [
+						"notes"
+					],
+					"tag": [
+						"opinion"
+					]
 				}
 			},
 			{
@@ -662,8 +831,12 @@
 					]
 				},
 				"taxonomies": {
-					"category": ["development"],
-					"tag": ["tools"]
+					"category": [
+						"development"
+					],
+					"tag": [
+						"tools"
+					]
 				}
 			},
 			{
@@ -744,8 +917,12 @@
 					]
 				},
 				"taxonomies": {
-					"category": ["design"],
-					"tag": ["creativity"]
+					"category": [
+						"design"
+					],
+					"tag": [
+						"creativity"
+					]
 				}
 			},
 			{
@@ -826,8 +1003,12 @@
 					]
 				},
 				"taxonomies": {
-					"category": ["development"],
-					"tag": ["creativity"]
+					"category": [
+						"development"
+					],
+					"tag": [
+						"creativity"
+					]
 				}
 			},
 			{
@@ -908,8 +1089,12 @@
 					]
 				},
 				"taxonomies": {
-					"category": ["notes"],
-					"tag": ["opinion"]
+					"category": [
+						"notes"
+					],
+					"tag": [
+						"opinion"
+					]
 				}
 			},
 			{
