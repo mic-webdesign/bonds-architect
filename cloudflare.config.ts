@@ -1,4 +1,4 @@
-import { bindings, defineConfig, exports, triggers } from "cf/config";
+import { bindings, defineConfig, exports } from "cf/config";
 
 export default defineConfig({
 	worker: {
@@ -11,11 +11,10 @@ export default defineConfig({
 		// limits: {
 		// 	cpuMs: 300000,
 		// },
-		triggers: [
-			triggers.scheduled({
-				schedule: "* * * * *",
-			}),
-		],
+		// No cron trigger: the account is at the Workers Free limit (5 per account).
+		// Scheduled publishing, plugin tasks and scheduled backups need it. To restore, import
+		// `triggers` from "cf/config" and add:
+		// triggers: [triggers.scheduled({ schedule: "* * * * *" })],
 		env: {
 			DB: bindings.d1({
 				name: "bonds-architect-db",
