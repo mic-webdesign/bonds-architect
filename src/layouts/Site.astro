@@ -7,6 +7,7 @@
 import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
 import { createPublicPageContext } from "emdash/page";
 import "../styles/bonds.css";
+import "../styles/motion.css";
 
 interface Props {
 	title: string;
@@ -67,10 +68,21 @@ const INSTAGRAM = "https://www.instagram.com/";
 			rel="stylesheet"
 			href="https://fonts.googleapis.com/css2?family=Belleza&family=Zen+Old+Mincho:wght@500;600&family=Noto+Sans+JP:wght@300;400;500&display=swap"
 		/>
+		<script is:inline>
+			// 動きを減らす設定でなければアニメーションを有効に。スクリプトが動かなかったときは4秒で解除して全部表示する
+			(function () {
+				var d = document.documentElement;
+				if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+				d.classList.add("b-anim");
+				setTimeout(function () { if (!window.__bAnim) d.classList.remove("b-anim"); }, 4000);
+			})();
+		</script>
 		<EmDashHead page={pageCtx} />
 	</head>
 	<body class:list={["b-body", { "has-overlay": overlayHeader }]}>
 		<EmDashBodyStart page={pageCtx} />
+		<div class="b-curtain" aria-hidden="true"><img src="/images/logo-white.png" alt="" width="649" height="171" /></div>
+		<div class="b-progress" aria-hidden="true"><i></i></div>
 
 		<header class:list={["b-header", { "is-overlay": overlayHeader }]}>
 			<div class="b-header__inner">
@@ -93,7 +105,7 @@ const INSTAGRAM = "https://www.instagram.com/";
 			</div>
 		</header>
 
-		<div class="b-drawer" id="b-drawer" hidden>
+		<div class="b-drawer" id="b-drawer" hidden data-lenis-prevent>
 			<nav aria-label="スマホ用メニュー">
 				<a href="/">トップ</a>
 				{nav.map((item) => <a href={item.href}>{item.label}</a>)}
@@ -151,6 +163,9 @@ const INSTAGRAM = "https://www.instagram.com/";
 				if (drawer) drawer.hidden = open;
 				document.body.classList.toggle("is-menu-open", !open);
 			});
+		</script>
+		<script>
+			import "../scripts/motion.ts";
 		</script>
 		<EmDashBodyEnd page={pageCtx} />
 	</body>
