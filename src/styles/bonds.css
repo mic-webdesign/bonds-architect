@@ -105,7 +105,7 @@ body.is-menu-open .b-header { position: fixed; top: 0; left: 0; right: 0; backgr
 .b-mission__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .b-mission__body { position: relative; padding: 180px var(--b-pad); text-align: center; max-width: var(--b-wrap); margin: 0 auto; }
 .b-mission h2 { margin: 56px 0 0; font-family: var(--b-min); font-weight: 600; font-size: 40px; line-height: 1.7; letter-spacing: 0.06em; }
-.b-mission p { margin: 40px auto 0; max-width: 560px; font-size: 15px; font-weight: 400; color: #4a4c50; }
+.b-mission p { margin: 40px auto 0; max-width: 600px; font-size: 15px; font-weight: 400; color: #4a4c50; }
 .b-mission .b-quote { margin-top: 32px; font-family: var(--b-min); font-weight: 600; font-size: 17px; color: var(--b-charcoal); letter-spacing: 0.06em; }
 .b-mission .b-more { margin-top: 40px; color: var(--b-charcoal); }
 
@@ -307,6 +307,7 @@ body.is-menu-open .b-header { position: fixed; top: 0; left: 0; right: 0; backgr
 	.b-mission__body { padding: 96px 24px; }
 	.b-mission h2 { margin-top: 36px; font-size: 26px; }
 	.b-mission p { text-align: left; font-size: 14px; }
+	.b-br-pc { display: none; }
 
 	.b-svc__item { display: flex; flex-direction: column-reverse; gap: 0; min-height: 0; }
 	.b-svc__img { min-height: 0; aspect-ratio: 3 / 2; height: auto; }
@@ -358,3 +359,5 @@ body.is-menu-open .b-header { position: fixed; top: 0; left: 0; right: 0; backgr
 	.b-form .b-grid2 { grid-template-columns: 1fr; }
 	.b-form button { min-width: 0; width: 100%; }
 }
+
+.b-mission__text { line-height: 2.2; }
