@@ -4,8 +4,8 @@ import PageHero from "../components/PageHero.astro";
 import ContactBand from "../components/ContactBand.astro";
 
 // 仮の実績データ。物件名・元請け・地域は確定後に差し替える（将来はCMSのコレクション化を想定）
-const works = [
-	{ img: "/images/works-01.jpg", cat: "exterior", label: "新築／外装一式" },
+const works: { img: string; cat: string; label: string; href?: string; title?: string }[] = [
+	{ img: "/images/works/demo/01.jpg", cat: "exterior", label: "新築／外装一式", href: "/works/demo", title: "黒いサイディングの二階建て住宅" },
 	{ img: "/images/works-02.jpg", cat: "exterior", label: "新築／外装・外構" },
 	{ img: "/images/works-03.jpg", cat: "wall", label: "新築／外壁" },
 	{ img: "/images/gallery-02.jpg", cat: "wall", label: "新築／外壁・外構" },
@@ -32,13 +32,13 @@ const filters = [
 				{filters.map((f, i) => <button type="button" data-filter={f.key} aria-pressed={i === 0 ? "true" : "false"}>{f.label}</button>)}
 			</div>
 			<div class="b-cards">
-				{works.map((w, i) => (
-					<article class="b-card" data-cat={w.cat}>
+				{works.map((w, i) => { const Tag = w.href ? "a" : "article"; return (
+					<Tag class="b-card" data-cat={w.cat} {...(w.href ? { href: w.href } : {})}>
 						<figure><img src={w.img} alt={`施工事例：${w.label}`} loading="lazy" /><span>[ {String(i + 1).padStart(2, "0")} ]</span></figure>
 						<div class="b-card__cat">{w.label}</div>
-						<h3>［物件名］</h3>
+						<h3>{w.title ?? "［物件名］"}</h3>
 						<div class="b-card__meta">元請け［ビルダー名］／［地域］</div>
-					</article>
+					</Tag>
 				))}
 			</div>
 		</div>
