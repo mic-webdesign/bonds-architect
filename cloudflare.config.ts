@@ -18,10 +18,10 @@ export default defineConfig({
 		],
 		env: {
 			DB: bindings.d1({
-				name: "my-emdash-site",
+				name: "bonds-architect-db",
 			}),
 			MEDIA: bindings.r2({
-				name: "my-emdash-media",
+				name: "bonds-architect-media",
 			}),
 			EMDASH_ROOMS: bindings.durableObject({
 				worker: "bonds-architect",
